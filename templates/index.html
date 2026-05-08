@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="grid">
+    <div class="card">
+        <h2>Live Attendance Feed</h2>
+        <div class="video-container">
+            <img src="{{ url_for('video_feed') }}" alt="Live Feed">
+        </div>
+    </div>
+    
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+            <h2 style="margin-bottom: 0;">Recent Attendance</h2>
+            <button id="clear-btn" class="btn" style="background: #e74c3c; padding: 5px 10px; font-size: 0.8rem;">Clear All</button>
+        </div>
+        <div class="attendance-list" id="attendance-list">
+            {% for record in attendance %}
+            <div class="attendance-item">
+                <span class="name">{{ record['Name'] }}</span>
+                <span class="time">{{ record['Time'] }}</span>
+            </div>
+            {% else %}
+            <p style="color: var(--text-light); text-align: center;">No attendance today yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateAttendance() {
+        fetch('/attendance_data')
+            .then(response => response.json())
+            .then(data => {
+                const list = document.getElementById('attendance-list');
+                if (data.length === 0) {
+                    list.innerHTML = '<p style="color: var(--text-light); text-align: center;">No attendance today yet.</p>';
+                    return;
+                }
+                list.innerHTML = data.map(record => `
+                    <div class="attendance-item">
+                        <span class="name">${record.Name}</span>
+                        <span class="time">${record.Time}</span>
+                    </div>
+                `).join('');
+            });
+    }
+
+    // Refresh attendance list every 5 seconds
+    setInterval(updateAttendance, 5000);
+
+    document.getElementById('clear-btn').addEventListener('click', function() {
+        if (confirm('Are you sure you want to clear all attendance records for today?')) {
+            fetch('/clear_attendance', { method: 'POST' })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        updateAttendance();
+                    }
+                });
+        }
+    });
+</script>
+{% endblock %}

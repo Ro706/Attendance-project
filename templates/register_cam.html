@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="grid">
+    <div class="card">
+        <h2>Step: <span id="current-angle">{{ angle }}</span></h2>
+        <p id="instruction-text" style="color: var(--text-light); margin-bottom: 10px;">
+            Please look directly at the camera for the <b>Center</b> view.
+        </p>
+        <div class="video-container">
+            <img src="{{ url_for('register_video_feed') }}" alt="Registration Feed">
+        </div>
+        <div style="margin-top: 20px; text-align: center;">
+            <button id="capture-btn" class="btn">Capture View</button>
+            <p id="status-msg" style="margin-top: 10px; font-weight: 600;"></p>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h2>Registration Guide</h2>
+        <ul style="padding-left: 20px; color: var(--text-light);">
+            <li><b>1. Center:</b> Look straight ahead.</li>
+            <li><b>2. Left:</b> Turn your head slightly to the left.</li>
+            <li><b>3. Right:</b> Turn your head slightly to the right.</li>
+        </ul>
+        <div style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 20px;">
+            <a href="/register" class="btn" style="background: #666; width: 100%; text-align: center; box-sizing: border-box;">Cancel & Restart</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('capture-btn').addEventListener('click', function() {
+        const btn = this;
+        const msg = document.getElementById('status-msg');
+        const angleSpan = document.getElementById('current-angle');
+        const instruction = document.getElementById('instruction-text');
+        
+        btn.disabled = true;
+        const originalText = btn.innerText;
+        btn.innerText = 'Processing...';
+        msg.innerText = '';
+        
+        fetch('/capture')
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'next') {
+                    // Prepare for next angle
+                    msg.style.color = 'var(--primary)';
+                    msg.innerText = data.message;
+                    angleSpan.innerText = data.next_angle;
+                    
+                    // Update instruction text
+                    if (data.next_angle.includes('Left')) {
+                        instruction.innerHTML = 'Now, turn your head slightly to the <b>Left</b>.';
+                    } else if (data.next_angle.includes('Right')) {
+                        instruction.innerHTML = 'Finally, turn your head slightly to the <b>Right</b>.';
+                    }
+                    
+                    btn.disabled = false;
+                    btn.innerText = 'Capture Next View';
+                } else if (data.status === 'success') {
+                    // Finished
+                    msg.style.color = 'var(--primary)';
+                    msg.innerText = data.message;
+                    btn.innerText = 'Done!';
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 2000);
+                } else {
+                    // Error
+                    msg.style.color = 'red';
+                    msg.innerText = data.message;
+                    btn.disabled = false;
+                    btn.innerText = originalText;
+                }
+            })
+            .catch(error => {
+                msg.style.color = 'red';
+                msg.innerText = 'Error connecting to server.';
+                btn.disabled = false;
+                btn.innerText = originalText;
+            });
+    });
+</script>
+{% endblock %}
