@@ -24,11 +24,12 @@ Follow these steps to set up the system on your local machine starting from scra
 If you don't have Python installed:
 - Download the latest version of **Python 3.10+** from [python.org](https://www.python.org/downloads/).
 - **Important:** During installation, check the box that says **"Add Python to PATH"**.
+- Download the latest version of **git** from [git](https://git-scm.com/install/). 
 
 ### 2. Clone the Repository
 Open your terminal (PowerShell, CMD, or Bash) and run:
 ```bash
-git clone <repository-url>
+git clone git@github.com:Ro706/Attendance-project.git
 cd Face-Detection-Attendance-System
 ```
 
